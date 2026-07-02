@@ -1,7 +1,7 @@
 /* Canine Living Journal — Service Worker
    アプリシェルを事前キャッシュし、オフラインでも起動できるようにする */
 
-const CACHE = 'clj-v1';
+const CACHE = 'clj-v2';
 
 const SHELL = [
   './',

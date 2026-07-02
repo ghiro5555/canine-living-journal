@@ -97,7 +97,8 @@ button{ font-family:inherit; cursor:pointer; }
   margin-top: 22px;
 }
 .onboarding .cover p.desc{
-  font-size: 13.5px; line-height: 2.3; opacity:.85;
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 14px; line-height: 2.5; opacity:.9;
   max-width: 40ch; margin-top: 34px;
 }
 .onboarding .cover .ring{
@@ -153,7 +154,10 @@ button{ font-family:inherit; cursor:pointer; }
   transition: border-color .25s;
   border-radius: 0;
 }
-.field textarea{ font-size:15px; line-height:1.9; resize:vertical; }
+.field textarea{
+  font-family: 'Shippori Mincho B1', serif;
+  font-size:15px; line-height:2.1; resize:vertical;
+}
 .field input:focus, .field select:focus, .field textarea:focus{
   border-bottom-color: var(--terracotta);
 }
@@ -254,10 +258,9 @@ button{ font-family:inherit; cursor:pointer; }
   padding-right:.08em;
 }
 .hero .lede{
-  max-width: 42ch;
-  color:#4c4a40;
-  margin-top: 18px;
-  font-size: 14.5px;
+  font-family: 'Shippori Mincho B1', serif;
+  max-width: 42ch; color:#4c4a40;
+  margin-top: 18px; font-size: 14.5px; line-height: 2.3;
 }
 
 .profile-strip{
@@ -486,7 +489,22 @@ button{ font-family:inherit; cursor:pointer; }
 .entry .body .chip.done{
   color: var(--forest); border-color: rgba(30,58,43,.4);
 }
-.entry .body p{ font-size: 13px; color:#57544a; margin-top: 6px; max-width: 52ch; white-space:pre-line; }
+.entry .body p{
+  font-family: 'Shippori Mincho B1', serif;
+  font-size: 14px; line-height: 2.3; color:#57544a;
+  margin-top: 8px; max-width: 52ch; white-space:pre-line;
+}
+.diary-entry .body p{
+  font-size: 15.5px; line-height: 2.6;
+  padding-left: 18px; border-left: 2px solid rgba(30,58,43,.16);
+  color: var(--charcoal);
+}
+.mood-tag{
+  display:inline-block;
+  font-size: 9.5px; letter-spacing:.28em;
+  color: var(--gold); border:1px solid rgba(154,129,72,.4);
+  padding: 2px 14px; margin-bottom: 8px;
+}
 .entry .remove{
   position:absolute; right:0; top: 28px;
   background:none; border:none;
@@ -639,7 +657,10 @@ button{ font-family:inherit; cursor:pointer; }
   color: var(--forest); line-height:1.5;
   margin: 14px 0 12px;
 }
-.fieldnotes-head p{ font-size:13.5px; color:#57544a; max-width:48ch; }
+.fieldnotes-head p{
+  font-family: 'Shippori Mincho B1', serif;
+  font-size:14px; line-height:2.3; color:#57544a; max-width:48ch;
+}
 
 .trip-gallery{
   padding: 70px 64px 90px;

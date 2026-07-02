@@ -19,7 +19,7 @@ function saveState(){
 }
 let state = loadState();
 let viewDate = todayStr();          // タイムラインで表示中の日付
-let panelType = 'training';         // 記録フォームの選択カテゴリ
+let panelType = 'diary';            // 記録フォームの選択カテゴリ
 
 /* ---------- ユーティリティ ---------- */
 function esc(s){
@@ -92,6 +92,7 @@ function fileToDataURL(file){
 
 /* ---------- カテゴリ定義 ---------- */
 const TYPES = {
+  diary:      { label:'日記',           chip:'日記' },
   training:   { label:'しつけ・幼稚園', chip:'幼稚園 · しつけ' },
   meal:       { label:'食事',           chip:'食事' },
   enrichment: { label:'あそび・学び',   chip:'エンリッチメント' },
@@ -116,6 +117,10 @@ function seedSample(){
       { id: uid(), date: t, time: '07:30', type: 'meal', mealKind: 'dry', kcal: 230,
         title: '朝食 — ドライフード 64g',
         memo: '自動給餌器より定刻に給餌。食いつき良好、完食まで4分。' },
+      { id: uid(), date: t, time: '09:00', type: 'diary',
+        title: '朝の公園で、思わぬ出会い',
+        memo: 'ボーダーコリーの仔犬に遭遇。最初は固まっていたけれど、5分ほどで鼻を寄せ合った。帰り道はいつもより背筋が伸びていた気がする。',
+        mood: '絶好調' },
       { id: uid(), date: t, time: '10:00', type: 'training',
         title: 'クレートトレーニングの復習',
         memo: '扉を閉めた状態での待機時間を段階的に延長。今日は静かなハウスの合図だけで自らクレートに入れた。',
@@ -312,11 +317,11 @@ function renderJournal(){
   <section class="hero">
     <div class="hero-copy">
       <div>
-        <p class="kicker">Enrichment Journal — ${esc(fmtEN(todayStr()))}</p>
-        <h1 class="serif-jp">学びは、<br>暮らしの<em>栞</em>になる。</h1>
+        <p class="kicker">Daily Journal — ${esc(fmtEN(todayStr()))}</p>
+        <h1 class="serif-jp">${esc(p.name)}との、<br>今日の<em>一頁</em>。</h1>
         <p class="lede">
-          今日の${esc(p.name)}が何を学び、何を味わったのか——
-          一日を一頁の誌面のように綴じていく。
+          気づいたこと、感じたこと、忘れたくない一瞬。
+          ${esc(p.name)}との毎日を、ことばで綴じていく。
         </p>
       </div>
       <div class="profile-strip">
@@ -357,7 +362,7 @@ function renderJournal(){
   <main class="board">
     <aside class="spine">
       <span class="num">01</span>
-      <span class="word">今日の学びと食卓</span>
+      <span class="word">今日の記録</span>
       <span class="rule"></span>
       <span class="date">${isToday ? 'TODAY' : 'ARCHIVE'} — ${esc(viewDate.slice(5).replace('-','.'))}</span>
     </aside>
@@ -365,9 +370,9 @@ function renderJournal(){
     <section class="curriculum">
       <div class="section-head">
         <div>
-          <p class="en-label">Daily Curriculum</p>
-          <h3>${isToday ? '今日' : fmtJP(viewDate)}の記録</h3>
-          <p>幼稚園・トレーニング・食事 — 時系列の紙面</p>
+          <p class="en-label">Daily Journal</p>
+          <h3>${isToday ? '今日' : fmtJP(viewDate)}の日記</h3>
+          <p>日記・記録・食事 — 時系列で綴じる</p>
         </div>
         <div class="date-nav">
           <button id="prev-day" title="前の日">‹</button>
@@ -379,8 +384,8 @@ function renderJournal(){
       ${list.length ? `<div class="timeline">${list.map(renderEntry).join('')}</div>` : `
       <div class="blank-page">
         <p class="en">This page is still blank.</p>
-        <p>この日の記録はまだありません</p>
-        <button class="btn ghost" onclick="openPanel()">最初の一頁を書く</button>
+        <p>この日の日記はまだ白紙です</p>
+        <button class="btn ghost" onclick="openPanel()">今日の日記を書く</button>
       </div>`}
     </section>
 
@@ -447,12 +452,15 @@ function renderJournal(){
 function renderEntry(e){
   const t = TYPES[e.type] || TYPES.note;
   const chipClass = e.type === 'meal' || e.type === 'training' ? 'done' : '';
+  const isDiary = e.type === 'diary';
   return `
-  <div class="entry ${e.quote ? 'featured' : ''}">
+  <div class="entry ${e.quote ? 'featured' : ''} ${isDiary ? 'diary-entry' : ''}">
     <div class="time">${esc(e.time)}<small>${ampm(e.time)}</small></div>
     <div class="node"></div>
     <div class="body">
-      <span class="chip ${chipClass}">${esc(t.chip)}${e.type==='meal' && e.mealKind ? (e.mealKind==='dry' ? ' · ドライ' : ' · ウェット') : ''}</span>
+      ${isDiary
+        ? (e.mood ? `<span class="mood-tag">${esc(e.mood)}</span>` : '')
+        : `<span class="chip ${chipClass}">${esc(t.chip)}${e.type==='meal' && e.mealKind ? (e.mealKind==='dry' ? ' · ドライ' : ' · ウェット') : ''}</span>`}
       <h4>${esc(e.title)}</h4>
       ${e.memo ? `<p>${esc(e.memo)}</p>` : ''}
       ${e.quote ? `
@@ -642,7 +650,7 @@ function panelShell(kicker, title, inner){
 
 /* ---- 記録を書く ---- */
 function openPanel(){
-  panelShell('New Entry', '一頁を書き足す', `
+  panelShell('New Entry', panelType === 'diary' ? '今日の日記を書く' : '記録を書き足す', `
     <div class="type-tabs" id="type-tabs">
       ${Object.entries(TYPES).map(([k,v]) =>
         `<button type="button" data-type="${k}" class="${k===panelType?'active':''}">${v.label}</button>`).join('')}
@@ -660,11 +668,25 @@ function openPanel(){
       </div>
       <div class="field">
         <label>見出し *</label>
-        <input type="text" name="title" placeholder="例：クレートトレーニングの復習" required maxlength="60">
+        <input type="text" name="title" id="title-input" placeholder="例：今日の出来事、感じたこと" required maxlength="60">
       </div>
       <div class="field">
         <label>本文</label>
-        <textarea name="memo" rows="3" placeholder="今日の様子、気づいたこと"></textarea>
+        <textarea name="memo" id="memo-area" rows="3" placeholder="今日の様子、気づいたこと"></textarea>
+      </div>
+
+      <div id="diary-fields" style="display:none">
+        <div class="field">
+          <label>今日のようす</label>
+          <select name="mood">
+            <option value="">— 選ばない</option>
+            <option value="絶好調">✦ 絶好調</option>
+            <option value="良い調子">◎ 良い調子</option>
+            <option value="ふつう">○ ふつう</option>
+            <option value="眠そう">△ 眠そう</option>
+            <option value="体調注意">▽ 体調注意</option>
+          </select>
+        </div>
       </div>
 
       <div id="meal-fields" style="display:none">
@@ -706,8 +728,17 @@ function openPanel(){
     </form>`);
 
   const syncFields = () => {
-    panel.querySelector('#meal-fields').style.display = panelType === 'meal' ? 'block' : 'none';
+    panel.querySelector('#diary-fields').style.display    = panelType === 'diary'    ? 'block' : 'none';
+    panel.querySelector('#meal-fields').style.display     = panelType === 'meal'     ? 'block' : 'none';
     panel.querySelector('#training-fields').style.display = panelType === 'training' ? 'block' : 'none';
+    panel.querySelector('#memo-area').rows = panelType === 'diary' ? 7 : 3;
+    panel.querySelector('#memo-area').placeholder = panelType === 'diary'
+      ? '今日のできごと、感じたこと、忘れたくない瞬間を…'
+      : '今日の様子、気づいたこと';
+    panel.querySelector('#title-input').placeholder = panelType === 'diary'
+      ? '例：今日の出来事、感じたこと'
+      : '例：クレートトレーニングの復習';
+    panel.querySelector('h3').textContent = panelType === 'diary' ? '今日の日記を書く' : '記録を書き足す';
   };
   syncFields();
 
@@ -733,6 +764,10 @@ function openPanel(){
     if (panelType === 'meal'){
       entry.mealKind = f.get('mealKind');
       entry.kcal = Number(f.get('kcal')) || 0;
+    }
+    if (panelType === 'diary'){
+      const mood = f.get('mood').trim();
+      if (mood) entry.mood = mood;
     }
     if (panelType === 'training'){
       const q = f.get('quote').trim();
